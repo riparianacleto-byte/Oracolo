@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L'Oracolo della Bussola</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#050505">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Oracolo">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icona-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rito notturno, poche parole, silenzio.
+   IDEA: la scatola si apre su un campo senza spazio né tempo: stati che pulsano.
+   PICTURE: la rete di stati a schermo intero; il nodo di chi chiede è ottone.
+   COLOUR and TYPE: nero, bianco osseo, un solo accento ottone; Cormorant Garamond.
+   LAYOUT: una scena alla volta, centrata, a tutto schermo. */
+:root{color-scheme:dark;--bg:#050505;--ink:#ece6da;--dim:#8d877c;--brass:#c9a35e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Cormorant Garamond",Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#field{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cover{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:5;cursor:pointer;transition:opacity 1.4s ease,transform 1.6s ease}
+#cover img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+#cover.gone{opacity:0;transform:scale(1.18);pointer-events:none}
+#tap{position:absolute;left:50%;bottom:max(14px,3vh);transform:translateX(-50%);font-size:14px;color:var(--dim);font-style:italic;animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.25}}
+</style>
+<canvas id="field" aria-hidden="true"></canvas>
+<div id="cover" role="button" tabindex="0" aria-label="Apri la scatola">
+  <img src="copertina.jpg" alt="Un uomo a occhi chiusi regge una scatola con la scritta: Clicca, qui dentro c'è la verità">
+  <span id="tap">tocca la scatola</span>
+</div>
+
+<style>
+.scene{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.6s ease;z-index:3}
+.scene.on{opacity:1}
+#name h1{font-weight:500;font-size:clamp(34px,8vw,56px);line-height:1.05;margin:0;letter-spacing:.01em;text-wrap:balance}
+#name p{margin:.6em 0 0;color:var(--brass);font-style:italic;font-size:17px}
+</style>
+<div class="scene" id="name"><div><h1>L'Oracolo della Bussola</h1><p>leggo lo stato, non il futuro</p></div></div>
+
+<style>
+#ask{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:20px max(5vw,16px) max(22px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.92) 28%);transform:translateY(110%);transition:transform 1s ease}
+#ask.on{transform:none}
+#ask form{max-width:520px;margin:0 auto;display:grid;gap:14px}
+#ask label{font-size:15px;color:var(--dim);display:block;margin-bottom:6px}
+textarea{width:100%;font:17px/1.4 "Cormorant Garamond",Georgia,serif;background:rgba(255,255,255,.04);color:var(--ink);border:1px solid #3a3731;border-radius:10px;padding:12px;resize:none;height:84px}
+textarea:focus,button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=range]{flex:1;accent-color:var(--brass);height:44px}
+#ev{width:2ch;text-align:right;font-size:22px;color:var(--brass)}
+.opt{flex:1;min-height:44px;border-radius:10px;border:1px solid #3a3731;background:transparent;color:var(--ink);font:17px "Cormorant Garamond",Georgia,serif;cursor:pointer}
+.opt[aria-pressed=true]{border-color:var(--brass);color:var(--brass);background:rgba(201,163,94,.08)}
+#go{min-height:48px;border:0;border-radius:10px;background:var(--brass);color:#111;font:600 18px "Cormorant Garamond",Georgia,serif;cursor:pointer}
+#go:disabled{opacity:.4;cursor:default}
+</style>
+<div id="ask">
+  <form id="f" autocomplete="off">
+    <div><label for="q">Poni la tua domanda all'oracolo</label>
+      <textarea id="q" maxlength="300" placeholder="Scrivi come la diresti a voce"></textarea></div>
+    <div><label for="en">Quanta energia hai oggi, da 1 a 10</label>
+      <div class="row"><input type="range" id="en" min="1" max="10" value="5"><span id="ev">5</span></div></div>
+    <div><label id="dl">Sai dove stai andando?</label>
+      <div class="row" role="group" aria-labelledby="dl">
+        <button type="button" class="opt" data-d="sì" aria-pressed="false">sì</button>
+        <button type="button" class="opt" data-d="forse" aria-pressed="true">forse</button>
+        <button type="button" class="opt" data-d="no" aria-pressed="false">no</button>
+      </div></div>
+    <button id="go" type="submit" disabled>Consegna la domanda</button>
+  </form>
+</div>
+
+<style>
+#seed{pointer-events:none;flex-direction:column}
+#seed.on{pointer-events:auto}
+#seed blockquote{margin:0;max-width:560px;font-size:clamp(24px,5.6vw,34px);line-height:1.25;font-weight:500;text-wrap:balance}
+#seed .q{display:block;margin-top:.7em;color:var(--brass);font-style:italic}
+#acts{margin-top:34px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#acts button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #3a3731;background:transparent;color:var(--ink);font:17px "Cormorant Garamond",Georgia,serif;cursor:pointer}
+#det{margin-top:16px;font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--dim);max-width:420px}
+#demo{position:fixed;top:max(10px,env(safe-area-inset-top));right:14px;font-size:13px;color:#5d5850;z-index:6;font-style:italic}
+</style>
+<div class="scene" id="seed">
+  <blockquote><span id="st"></span><span class="q" id="sq"></span></blockquote>
+  <div id="acts"><button type="button" id="ascolta">Ascolta</button><button type="button" id="again">Consulta di nuovo</button><button type="button" id="dbtn" aria-expanded="false">Dettagli della lettura</button></div>
+  <div id="det" hidden></div>
+</div>
+<div id="demo">demo · semi provvisori</div>
+<style>#vb{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;z-index:6;min-height:44px;padding:0 12px;border:0;background:transparent;color:#8d877c;font:italic 14px "Cormorant Garamond",Georgia,serif;cursor:pointer}</style>
+<button type="button" id="vb" aria-pressed="true">voce accesa</button>
+
+<script>
+{
+const cv=document.getElementById('field'),cx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,dpr=1;
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+size();addEventListener('resize',size);
+
+// --- il campo: gruppi di stati con un ritmo proprio, accoppiati localmente ---
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let clusters=[],nodes=[],U=null,mode=null,t0=0,showField=false;
+function build(){
+  clusters=[];nodes=[];U=null;mode=null;
+  const K=5;
+  for(let k=0;k<K;k++)clusters.push({ax:rnd(.18,.82),ay:rnd(.16,.84),fx:rnd(.03,.07),fy:rnd(.03,.07),ph:rnd(0,7),
+    r:rnd(.07,.13),Om:rnd(.9,2.2),Phi:rnd(0,6.28),x:0,y:0,user:false});
+  const N=Math.round(Math.min(260,Math.max(140,W*H/3200)));
+  for(let i=0;i<N;i++){
+    const k=i<N*.12?-1:Math.floor(Math.random()*K); // qualche stato vaga da solo
+    const a=rnd(0,6.28),d=Math.sqrt(Math.random());
+    nodes.push({x:rnd(0,W),y:rnd(0,H),vx:0,vy:0,k,ox:Math.cos(a)*d,oy:Math.sin(a)*d,
+      th:rnd(0,6.28),om:rnd(.8,2.4),wx:rnd(0,W),wy:rnd(0,H)});
+  }
+}
+function step(dt,t){
+  const m=Math.min(W,H);
+  for(const c of clusters){
+    if(!c.user){c.x=W*(c.ax+.08*Math.sin(t*c.fx+c.ph));c.y=H*(c.ay+.08*Math.cos(t*c.fy+c.ph*1.3))}
+    c.Phi+=c.Om*dt;
+  }
+  for(const n of nodes){
+    let tx,ty,K;
+    if(n.k<0){ if(Math.random()<.004){n.wx=rnd(0,W);n.wy=rnd(0,H)} tx=n.wx;ty=n.wy;K=0;}
+    else{const c=clusters[n.k];tx=c.x+n.ox*c.r*m;ty=c.y+n.oy*c.r*m;K=c.user?3.2:1.6;n.th+=K*Math.sin(c.Phi-n.th)*dt}
+    n.vx+=(tx-n.x)*.9*dt+rnd(-6,6)*dt; n.vy+=(ty-n.y)*.9*dt+rnd(-6,6)*dt;
+    if(U&&mode==='chiusa'){const dx=n.x-U.x,dy=n.y-U.y,d2=dx*dx+dy*dy,R=m*.22;
+      if(d2<R*R){const d=Math.sqrt(d2)||1,f=(R-d)*4*dt;n.vx+=dx/d*f;n.vy+=dy/d*f}}
+    n.vx*=.94;n.vy*=.94;n.x+=n.vx*dt*8;n.y+=n.vy*dt*8;n.th+=n.om*dt;
+  }
+  if(U){
+    const e=t-t0;
+    if(mode==='persa'){const c=clusters[U.k];U.tx=c.x;U.ty=c.y;U.th+=2.6*Math.sin(c.Phi-U.th)*dt;U.glow=Math.max(0,1-e/6)}
+    if(mode==='equilibrio'){const c=clusters[U.k];c.x+=(U.x-c.x)*.1;c.y+=(U.y-c.y)*.1;U.th+=3*Math.sin(c.Phi-U.th)*dt}
+    U.th+=U.om*dt;
+    U.x+=(U.tx-U.x)*Math.min(1,dt*U.sp);U.y+=(U.ty-U.y)*Math.min(1,dt*U.sp);
+  }
+}
+function draw(){
+  cx.fillStyle='rgba(5,5,5,.38)';cx.fillRect(0,0,W,H);
+  const L=Math.min(W,H)*.085,L2=L*L,ns=nodes;
+  cx.lineWidth=.6;
+  for(let i=0;i<ns.length;i++){const a=ns[i];
+    for(let j=i+1;j<ns.length;j++){const b=ns[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
+      if(d2<L2){const coh=(1+Math.cos(a.th-b.th))/2,al=(1-d2/L2)*coh*.32;
+        if(al>.02){cx.strokeStyle=`rgba(236,230,218,${al.toFixed(3)})`;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}}}
+  for(const n of ns){const b=(1+Math.sin(n.th))/2;
+    cx.fillStyle=`rgba(236,230,218,${(.22+.68*b).toFixed(3)})`;cx.beginPath();cx.arc(n.x,n.y,1.3+1.5*b,0,6.283);cx.fill()}
+  if(U){const b=(1+Math.sin(U.th))/2,g=U.glow;
+    if(mode!=='chiusa')for(const n of ns){if(n.k!==U.k)continue;const dx=n.x-U.x,dy=n.y-U.y,d2=dx*dx+dy*dy;
+      if(d2<L2*2.2){cx.strokeStyle=`rgba(201,163,94,${(.5*(1-d2/(L2*2.2))*(.3+.7*g)).toFixed(3)})`;cx.beginPath();cx.moveTo(U.x,U.y);cx.lineTo(n.x,n.y);cx.stroke()}}
+    const r=(3+3*b)*(.5+.5*g)+1.5,gr=cx.createRadialGradient(U.x,U.y,0,U.x,U.y,r*6);
+    gr.addColorStop(0,`rgba(201,163,94,${(.35*g+.08).toFixed(3)})`);gr.addColorStop(1,'rgba(201,163,94,0)');
+    cx.fillStyle=gr;cx.beginPath();cx.arc(U.x,U.y,r*6,0,6.283);cx.fill();
+    cx.fillStyle=g>.05?`rgba(201,163,94,${(.55+.45*b).toFixed(3)})`:`rgba(236,230,218,${(.22+.68*b).toFixed(3)})`;
+    cx.beginPath();cx.arc(U.x,U.y,r,0,6.283);cx.fill()}
+}
+let last=0,dim=0,dimTo=0;
+function loop(ts){const t=ts/1000,dt=Math.min(.05,last?t-last:.016)*(slow?.4:1);last=t;
+  if(showField){step(dt,t);draw();dim+=(dimTo-dim)*.03;if(dim>.01){cx.fillStyle=`rgba(5,5,5,${(dim*.5).toFixed(3)})`;cx.fillRect(0,0,W,H)}}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+// --- la lettura: indice R (sé contro altri), inerzia, distanza ---
+const SE=new Set('io me mi mio mia miei mie sono ho faccio riesco posso devo voglio vado sto sento so merito valgo'.split(' '));
+const ALTRI=new Set('tu te ti lui lei loro altri altre tutti tutte gente amici amico amica colleghi collega cugino cugina famiglia moglie marito figli figlio figlia capo mercato mondo nessuno qualcuno persone quelli vicini clienti social'.split(' '));
+function leggi(q,en,dir){
+  const w=q.toLowerCase().replace(/[^a-zàèéìòù' ]/g,' ').replace(/'/g,' ').split(/\s+/).filter(Boolean);
+  let S=0,O=0;for(const x of w){if(SE.has(x)||/[aei]rò$/.test(x))S++;else if(ALTRI.has(x))O++}
+  let R,fonte='conteggio nella domanda';
+  if(S+O<2){fonte='domanda troppo breve: decidono energia e direzione';R=dir==='sì'?.25:dir==='no'?(en<5?.45:.1):(en<5?.4:.2)}
+  else R=S/(S+O);
+  const zona=R<.18?'persa':R>.35?'chiusa':'equilibrio';
+  const ferma=/perch[eé]|come mai|non (mi )?(succede|riesco)|a me no/.test(q.toLowerCase())||en<=3;
+  const dist=Math.round(((10-en)/9*.6+(dir==='sì'?0:dir==='forse'?.2:.4))*100)/100;
+  return {S,O,R,zona,inerzia:ferma?'alta':'bassa',dist,fonte};
+}
+const SEMI={
+ persa:{alta:[["Conti le vele che lasciano il porto, e la tua cima resta alla bitta.","Di chi è la mano che l'ha legata?"],["Guardi il fuoco nella casa del vicino, e la tua stanza si fa fredda.","Quale legna hai lasciato all'umido?"],["Hai misurato il mare con il passo degli altri.","Quanto è lungo il tuo?"]],
+        bassa:[["Segui la scia di una barca che non è la tua.","Dove andresti, se il mare fosse vuoto?"],["Ti muovi, ma col vento che soffia per altri.","Quale vento riconosceresti come tuo?"],["Il coro canta forte, e tu canti con lui.","Quale nota tacerebbe, se smettessi?"]]},
+ chiusa:{alta:[["Hai calato l'ancora dentro te stesso, e ora tiri la catena.","Chi ti aspetta sulla riva?"],["Il pozzo è profondo, e guardi solo l'acqua che ti riflette.","Cosa c'è sopra la tua testa?"],["Ripeti il tuo nome finché non suona più.","Chi lo pronuncerebbe meglio di te?"]],
+         bassa:[["Remi forte, ma in cerchio, attorno alla tua stessa barca.","Dove punta la prua quando ti fermi?"],["Alzi mura per un fuoco che non scalda nessuno.","A chi apriresti la porta?"],["Navighi con la carta che hai disegnato tu, e nessuna costa le somiglia.","Chi potrebbe correggerla?"]]},
+ equilibrio:{alta:[["La barca è pronta e il mare è calmo.","Cosa aspetti, che non sia già qui?"],["Stai fermo nel punto giusto, ma lo chiami attesa.","E se fosse un approdo?"],["Il vento c'è, e la vela è tua.","Quale nodo non hai ancora sciolto?"]],
+             bassa:[["Tieni la rotta e senti il mare.","Cosa vedi adesso che ieri non vedevi?"],["Sei vela e timone insieme.","Quale dei due stai ascoltando di più?"],["La bussola trema, ma non mente.","Dove punta, quando non la guardi?"]]}};
+let lastSeed='';
+function scegli(z,i){const all=SEMI[z][i],l=all.filter(s=>s[0]!==lastSeed);const s=l[Math.floor(Math.random()*l.length)];lastSeed=s[0];
+  return {t:s[0],q:s[1],id:`${z}-${i}-${all.indexOf(s)+1}`}}
+
+// --- la voce: un unico lettore audio, sbloccato al tocco su "Consegna" (serve sui telefoni) ---
+let voce=true;
+const player=new Audio();player.preload='auto';
+const hasTTS='speechSynthesis' in window;
+function zitto(){player.pause();if(hasTTS)speechSynthesis.cancel()}
+function tts(s){if(!hasTTS)return;const v=speechSynthesis.getVoices().find(x=>/^it/i.test(x.lang));
+  for(const txt of [s.t,s.q]){const u=new SpeechSynthesisUtterance(txt);u.lang='it-IT';if(v)u.voice=v;u.rate=.78;u.pitch=.55;speechSynthesis.speak(u)}}
+function prepara(s){player.src='voce-'+s.id+'.mp3?v=2';player.volume=0;
+  const p=player.play();if(p)p.then(()=>{player.pause();player.currentTime=0;player.volume=1}).catch(()=>{player.volume=1})}
+function parla(s){if(!s)return;zitto();player.volume=1;
+  if(!player.src.endsWith('voce-'+s.id+'.mp3?v=2'))player.src='voce-'+s.id+'.mp3?v=2';
+  player.currentTime=0;const p=player.play();if(p)p.catch(()=>tts(s))}
+
+// --- il nodo di chi chiede entra nel campo ---
+function entra(L){
+  const m=Math.min(W,H);
+  U={x:W/2,y:H/2,tx:W/2,ty:H/2,th:0,om:2,glow:1,k:-2,sp:L.inerzia==='alta'?.35:.8};
+  mode=L.zona;t0=last;
+  if(mode==='persa'){let best=0,cnt=-1;clusters.forEach((c,i)=>{const n=nodes.filter(x=>x.k===i).length;if(n>cnt){cnt=n;best=i}});U.k=best;U.om=clusters[best].Om}
+  else if(mode==='chiusa'){let bx=W/2,by=H/2,bd=-1;
+    for(let s=0;s<40;s++){const x=rnd(.15,.85)*W,y=rnd(.15,.85)*H;let md=1e9;for(const n of nodes){const d=(n.x-x)**2+(n.y-y)**2;if(d<md)md=d}if(md>bd){bd=md;bx=x;by=y}}
+    U.tx=bx;U.ty=by;U.om=3.4;U.k=-3}
+  else{const c={x:W/2,y:H/2,r:.06,Om:1.4,Phi:0,user:true};clusters.push(c);U.k=clusters.length-1;U.om=1.4;
+    nodes.map(n=>({n,d:(n.x-W/2)**2+(n.y-H/2)**2})).sort((a,b)=>a.d-b.d).slice(0,7).forEach(({n})=>{n.k=U.k;n.om=1.4});
+    U.tx=W/2+rnd(-.05,.05)*m;U.ty=H/2+rnd(-.05,.05)*m}
+}
+
+// --- la sequenza del rito ---
+const cover=$('cover'),ask=$('ask'),q=$('q'),go=$('go'),en=$('en');
+let dir='forse',opened=false;
+function apri(){if(opened)return;opened=true;build();showField=true;cover.classList.add('gone');
+  setTimeout(()=>$('name').classList.add('on'),1500);
+  setTimeout(()=>$('name').classList.remove('on'),5200);
+  setTimeout(()=>ask.classList.add('on'),6400)}
+cover.addEventListener('click',apri);
+cover.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();apri()}});
+en.addEventListener('input',()=>{$('ev').textContent=en.value});
+q.addEventListener('input',()=>{go.disabled=!q.value.trim()});
+document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{dir=b.dataset.d;
+  document.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))}));
+let L=null,seme=null;
+$('ascolta').addEventListener('click',()=>parla(seme));
+$('vb').addEventListener('click',()=>{voce=!voce;$('vb').textContent=voce?'voce accesa':'voce spenta';$('vb').setAttribute('aria-pressed',String(voce));if(!voce)zitto()});
+$('f').addEventListener('submit',e=>{e.preventDefault();if(!q.value.trim())return;q.blur();
+  L=leggi(q.value,+en.value,dir);ask.classList.remove('on');entra(L);
+  const s=scegli(L.zona,L.inerzia);seme=s;if(voce)prepara(s);
+  setTimeout(()=>{dimTo=1;$('st').textContent=s.t;$('sq').textContent=s.q;setTimeout(()=>{if(voce)parla(s)},1400);
+    const z={persa:'persa negli altri',chiusa:'chiusa in sé',equilibrio:'vicina al quarto'}[L.zona];
+    $('det').textContent=`R = ${L.R.toFixed(2)} (sé ${L.S}, altri ${L.O}) · ${L.fonte} · zona: ${z} · inerzia ${L.inerzia} · distanza dall'eccellenza ${L.dist.toFixed(2)}`;
+    $('seed').classList.add('on')},7500)});
+$('dbtn').addEventListener('click',()=>{const d=$('det'),o=d.hidden;d.hidden=!o;$('dbtn').setAttribute('aria-expanded',String(o))});
+$('again').addEventListener('click',()=>{zitto();$('seed').classList.remove('on');$('det').hidden=true;$('dbtn').setAttribute('aria-expanded','false');
+  dimTo=0;q.value='';go.disabled=true;
+  setTimeout(()=>{build();setTimeout(()=>ask.classList.add('on'),1200)},900)});
+}
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
