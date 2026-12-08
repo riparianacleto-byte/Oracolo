@@ -52,6 +52,33 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Cormorant Gar
 <div class="scene" id="name"><div><h1>L'Oracolo della Bussola</h1><p>leggo lo stato, non il futuro</p></div></div>
 
 <style>
+#come{z-index:5;background:rgba(5,5,5,.55)}
+#come.on{pointer-events:auto}
+#come .box{max-width:440px;text-align:left}
+#come h2{font-weight:500;font-size:clamp(26px,6vw,34px);margin:0 0 .5em;text-align:center}
+#come ol{margin:0;padding-left:1.3em;display:grid;gap:.55em;font-size:18px}
+#come ol span{color:var(--dim);font-style:italic;font-size:16px;display:block}
+#come p{margin:1.1em 0 0;color:var(--brass);font-style:italic;text-align:center}
+#capito{display:block;margin:1.4em auto 0;min-height:48px;padding:0 28px;border:0;border-radius:10px;background:var(--brass);color:#111;font:600 18px "Cormorant Garamond",Georgia,serif;cursor:pointer}
+#help{position:fixed;top:max(4px,env(safe-area-inset-top));right:8px;z-index:6;min-width:44px;min-height:44px;border:1px solid #3a3731;border-radius:50%;background:transparent;color:#8d877c;font:italic 18px "Cormorant Garamond",Georgia,serif;cursor:pointer;display:none}
+#help.on{display:block}
+</style>
+<div class="scene" id="come" role="dialog" aria-labelledby="come-t">
+  <div class="box">
+    <h2 id="come-t">Come si consulta</h2>
+    <ol>
+      <li>Scrivi la tua domanda, come la diresti a voce.<span>Più parli, più l'oracolo vede.</span></li>
+      <li>Indica quanta forza hai oggi.<span>Da svuotato a pieno.</span></li>
+      <li>Di' se conosci la tua meta.<span>Sì, forse o no: senza pensarci troppo.</span></li>
+      <li>Ascolta il responso.<span>Un'immagine, una spiegazione e una domanda da portare con te.</span></li>
+    </ol>
+    <p>L'oracolo non predice il futuro: legge lo stato in cui porti la domanda. Nel campo di luci, il punto dorato sei tu.</p>
+    <button type="button" id="capito">Ho capito, comincia</button>
+  </div>
+</div>
+<button type="button" id="help" aria-label="Come si consulta">?</button>
+
+<style>
 #ask{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:20px max(5vw,16px) max(22px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.92) 28%);transform:translateY(110%);transition:transform 1s ease}
 #ask.on{transform:none}
 #ask form{max-width:520px;margin:0 auto;display:grid;gap:14px}
@@ -65,14 +92,18 @@ input[type=range]{flex:1;accent-color:var(--brass);height:44px}
 .opt[aria-pressed=true]{border-color:var(--brass);color:var(--brass);background:rgba(201,163,94,.08)}
 #go{min-height:48px;border:0;border-radius:10px;background:var(--brass);color:#111;font:600 18px "Cormorant Garamond",Georgia,serif;cursor:pointer}
 #go:disabled{opacity:.4;cursor:default}
+#corta{display:block;margin-top:4px;font-size:14px;color:var(--dim);font-style:italic}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);font-style:italic;margin-top:-6px;padding-right:3ch}
 </style>
 <div id="ask">
   <form id="f" autocomplete="off">
     <div><label for="q">Poni la tua domanda all'oracolo</label>
-      <textarea id="q" maxlength="300" placeholder="Scrivi come la diresti a voce"></textarea></div>
+      <textarea id="q" maxlength="300" placeholder="Scrivi come la diresti a voce: più dici, più l'oracolo vede"></textarea>
+      <small id="corta" hidden>Una domanda breve lascia parlare solo la tua forza e la tua meta.</small></div>
     <div><label for="en">Quanta energia hai oggi, da 1 a 10</label>
-      <div class="row"><input type="range" id="en" min="1" max="10" value="5"><span id="ev">5</span></div></div>
-    <div><label id="dl">Sai dove stai andando?</label>
+      <div class="row"><input type="range" id="en" min="1" max="10" value="5"><span id="ev">5</span></div>
+      <div class="ends"><span>svuotato</span><span>pieno</span></div></div>
+    <div><label id="dl">Conosci la tua meta?</label>
       <div class="row" role="group" aria-labelledby="dl">
         <button type="button" class="opt" data-d="sì" aria-pressed="false">sì</button>
         <button type="button" class="opt" data-d="forse" aria-pressed="true">forse</button>
@@ -89,14 +120,20 @@ input[type=range]{flex:1;accent-color:var(--brass);height:44px}
 #seed .q{display:block;margin-top:.7em;color:var(--brass);font-style:italic}
 #acts{margin-top:34px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #acts button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #3a3731;background:transparent;color:var(--ink);font:17px "Cormorant Garamond",Georgia,serif;cursor:pointer}
-#det{margin-top:16px;font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--dim);max-width:420px}
-#demo{position:fixed;top:max(10px,env(safe-area-inset-top));right:14px;font-size:13px;color:#5d5850;z-index:6;font-style:italic}
+#sp{margin:1.2em 0 0;max-width:480px;font-size:clamp(17px,4.2vw,20px);line-height:1.45;color:#bdb6aa;font-style:italic;text-wrap:pretty}
+#crisi{max-width:460px;font-size:19px;line-height:1.5;text-align:left}
+#crisi a{color:var(--brass)}
+#seed .wrap{max-height:100%;overflow-y:auto;padding:8px 0}
+#det{margin:16px auto 0;font:15px/1.55 "Cormorant Garamond",Georgia,serif;color:var(--dim);max-width:440px;white-space:pre-line;text-align:left}
+#demo{position:fixed;bottom:max(6px,env(safe-area-inset-bottom));right:14px;font-size:13px;color:#5d5850;z-index:6;font-style:italic}
 </style>
-<div class="scene" id="seed">
+<div class="scene" id="seed"><div class="wrap">
   <blockquote><span id="st"></span><span class="q" id="sq"></span></blockquote>
-  <div id="acts"><button type="button" id="ascolta">Ascolta</button><button type="button" id="again">Consulta di nuovo</button><button type="button" id="dbtn" aria-expanded="false">Dettagli della lettura</button></div>
+  <p id="sp"></p>
+  <div id="crisi" hidden></div>
+  <div id="acts"><button type="button" id="ascolta">Ascolta</button><button type="button" id="again">Consulta di nuovo</button><button type="button" id="dbtn" aria-expanded="false">Cosa ha letto l'oracolo</button></div>
   <div id="det" hidden></div>
-</div>
+</div></div>
 <div id="demo">demo · semi provvisori</div>
 <style>#vb{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;z-index:6;min-height:44px;padding:0 12px;border:0;background:transparent;color:#8d877c;font:italic 14px "Cormorant Garamond",Georgia,serif;cursor:pointer}</style>
 <button type="button" id="vb" aria-pressed="true">voce accesa</button>
@@ -179,25 +216,131 @@ const SE=new Set('io me mi mio mia miei mie sono ho faccio riesco posso devo vog
 const ALTRI=new Set('tu te ti lui lei loro altri altre tutti tutte gente amici amico amica colleghi collega cugino cugina famiglia moglie marito figli figlio figlia capo mercato mondo nessuno qualcuno persone quelli vicini clienti social'.split(' '));
 function leggi(q,en,dir){
   const w=q.toLowerCase().replace(/[^a-zàèéìòù' ]/g,' ').replace(/'/g,' ').split(/\s+/).filter(Boolean);
-  let S=0,O=0;for(const x of w){if(SE.has(x)||/[aei]rò$/.test(x))S++;else if(ALTRI.has(x))O++}
+  let S=0,O=0;
+  for(let i=0;i<w.length;i++){const x=w[i];
+    // "mio/mia/miei/mie" + una persona parla dell'altro, non di sé
+    if(/^(mio|mia|miei|mie)$/.test(x)&&ALTRI.has(w[i+1]||'')){O++;i++;continue}
+    if(SE.has(x)||/[aei]rò$/.test(x))S++;else if(ALTRI.has(x))O++}
+  // il confronto con gli altri è il segno più chiaro dello sguardo rivolto fuori
+  const confronto=/pi[uù] di me|meno di me|come (loro|lui|lei|gli altri|tutti)|rispetto a|e io no|tranne me|a me no|gli altri (hanno|sono|riescono|fanno)|tutti (hanno|sono|riescono|fanno|guadagnano)/.test(q.toLowerCase());
   let R,fonte='conteggio nella domanda';
   if(S+O<2){fonte='domanda troppo breve: decidono energia e direzione';R=dir==='sì'?.25:dir==='no'?(en<5?.45:.1):(en<5?.4:.2)}
   else R=S/(S+O);
-  const zona=R<.18?'persa':R>.35?'chiusa':'equilibrio';
+  let zona=R<.18?'persa':R>.35?'chiusa':'equilibrio';
+  if(confronto&&R<=.6){zona='persa';fonte='nella domanda c\'è un confronto con gli altri'}
   const ferma=/perch[eé]|come mai|non (mi )?(succede|riesco)|a me no/.test(q.toLowerCase())||en<=3;
   const dist=Math.round(((10-en)/9*.6+(dir==='sì'?0:dir==='forse'?.2:.4))*100)/100;
   return {S,O,R,zona,inerzia:ferma?'alta':'bassa',dist,fonte};
 }
-const SEMI={
- persa:{alta:[["Conti le vele che lasciano il porto, e la tua cima resta alla bitta.","Di chi è la mano che l'ha legata?"],["Guardi il fuoco nella casa del vicino, e la tua stanza si fa fredda.","Quale legna hai lasciato all'umido?"],["Hai misurato il mare con il passo degli altri.","Quanto è lungo il tuo?"]],
-        bassa:[["Segui la scia di una barca che non è la tua.","Dove andresti, se il mare fosse vuoto?"],["Ti muovi, ma col vento che soffia per altri.","Quale vento riconosceresti come tuo?"],["Il coro canta forte, e tu canti con lui.","Quale nota tacerebbe, se smettessi?"]]},
- chiusa:{alta:[["Hai calato l'ancora dentro te stesso, e ora tiri la catena.","Chi ti aspetta sulla riva?"],["Il pozzo è profondo, e guardi solo l'acqua che ti riflette.","Cosa c'è sopra la tua testa?"],["Ripeti il tuo nome finché non suona più.","Chi lo pronuncerebbe meglio di te?"]],
-         bassa:[["Remi forte, ma in cerchio, attorno alla tua stessa barca.","Dove punta la prua quando ti fermi?"],["Alzi mura per un fuoco che non scalda nessuno.","A chi apriresti la porta?"],["Navighi con la carta che hai disegnato tu, e nessuna costa le somiglia.","Chi potrebbe correggerla?"]]},
- equilibrio:{alta:[["La barca è pronta e il mare è calmo.","Cosa aspetti, che non sia già qui?"],["Stai fermo nel punto giusto, ma lo chiami attesa.","E se fosse un approdo?"],["Il vento c'è, e la vela è tua.","Quale nodo non hai ancora sciolto?"]],
-             bassa:[["Tieni la rotta e senti il mare.","Cosa vedi adesso che ieri non vedevi?"],["Sei vela e timone insieme.","Quale dei due stai ascoltando di più?"],["La bussola trema, ma non mente.","Dove punta, quando non la guardi?"]]}};
-let lastSeed='';
-function scegli(z,i){const all=SEMI[z][i],l=all.filter(s=>s[0]!==lastSeed);const s=l[Math.floor(Math.random()*l.length)];lastSeed=s[0];
-  return {t:s[0],q:s[1],id:`${z}-${i}-${all.indexOf(s)+1}`}}
+// --- i semi registrati con la voce (file voce-<id>.mp3): restano, ma solo quelli senza mare ---
+const REGISTRATI={
+ 'persa-alta-2':["Guardi il fuoco nella casa del vicino, e la tua stanza si fa fredda.","Quale legna hai lasciato all'umido?"],
+ 'persa-bassa-2':["Ti muovi, ma col vento che soffia per altri.","Quale vento riconosceresti come tuo?"],
+ 'persa-bassa-3':["Il coro canta forte, e tu canti con lui.","Quale nota tacerebbe, se smettessi?"],
+ 'chiusa-alta-2':["Il pozzo è profondo, e guardi solo l'acqua che ti riflette.","Cosa c'è sopra la tua testa?"],
+ 'chiusa-alta-3':["Ripeti il tuo nome finché non suona più.","Chi lo pronuncerebbe meglio di te?"],
+ 'chiusa-bassa-2':["Alzi mura per un fuoco che non scalda nessuno.","A chi apriresti la porta?"],
+ 'equilibrio-alta-2':["Stai fermo nel punto giusto, ma lo chiami attesa.","E se fosse un approdo?"],
+ 'equilibrio-bassa-3':["La bussola trema, ma non mente.","Dove punta, quando non la guardi?"]};
+
+// --- le visioni: l'immagine, secondo zona e inerzia ---
+const VISIONI={
+ persa:{alta:[
+  "Stai alla finestra a contare le lanterne degli altri, e la tua è ancora spenta sul tavolo.",
+  "Hai lasciato il tuo sentiero per guardare quelli che camminano sugli altri, e l'erba ha coperto le tue orme.",
+  "Tieni lo specchio rivolto verso la piazza: vedi tutti, tranne te.",
+  "Aspetti che la porta si apra da sola, perché altri l'hanno vista aprirsi.",
+  "Pesi il tuo raccolto sulla bilancia del vicino, e ogni seme ti sembra poco.",
+  "Il tuo orologio batte l'ora delle case accanto."],
+  bassa:[
+  "Corri, ma sulla strada che altri hanno tracciato per arrivare dove arrivano loro.",
+  "Costruisci in fretta una casa col disegno di un altro: avrà le sue finestre, non le tue.",
+  "Porti la lanterna, ma la alzi per illuminare i passi degli altri.",
+  "Hai imparato a ballare guardando i piedi del vicino, e ora non senti più la musica.",
+  "Semini nel campo accanto, e il tuo resta a riposo."]},
+ chiusa:{alta:[
+  "Hai chiuso le imposte per proteggere la luce, e ora la stanza è buia.",
+  "Giri la chiave dall'interno, e ti chiedi perché nessuno entra.",
+  "Coltivi un giardino tra mura così alte che il sole non lo trova.",
+  "Parli con la tua ombra, e lei ti dà sempre ragione.",
+  "Hai custodito il pane così a lungo che si è fatto pietra."],
+  bassa:[
+  "Cammini veloce, ma dentro una stanza: ogni passo ti riporta alla stessa parete.",
+  "Scrivi lettere e le leggi tu stesso, ad alta voce.",
+  "Costruisci un ponte che parte da te e torna a te.",
+  "Accendi fuochi per vederti meglio, non per scaldare qualcuno.",
+  "Scavi in profondità, ma sempre nello stesso punto."]},
+ equilibrio:{alta:[
+  "Il pane è cotto e la tavola è pronta, ma non hai ancora chiamato nessuno a sedere.",
+  "Hai la chiave in tasca, e stai davanti alla porta a contare le venature del legno.",
+  "Il seme ha già messo radici: ora vuole luce, non altre cure.",
+  "La strada è sotto i tuoi piedi, e tu chiedi ancora la mappa.",
+  "Hai acceso la lanterna, e la tieni sotto il mantello."],
+  bassa:[
+  "Cammini al passo giusto, né dietro gli altri né lontano da loro.",
+  "L'albero cresce dritto perché radici e rami si parlano.",
+  "Hai trovato la tua andatura: non lasciare che la fretta altrui te la rubi.",
+  "La tua lanterna fa luce a te e a chi ti cammina accanto.",
+  "Il fuoco è acceso e la legna basta: aggiungine poca, ma ogni giorno."]}};
+
+// --- le domande che l'oracolo restituisce, secondo la zona ---
+const DOMANDE={
+ persa:["Cosa faresti, se nessuno potesse vederti?","Di chi è la voce che senti quando scegli?","Quale desiderio è davvero tuo, e quale hai preso in prestito?","Cosa resta di te, se togli il confronto?","Quale passo è soltanto tuo?"],
+ chiusa:["Chi ti ha teso la mano, e tu non l'hai vista?","A chi chiederesti consiglio, se non temessi la risposta?","Cosa vedrebbe di te uno sguardo amico?","Quale porta apriresti per prima?","Cosa cambierebbe, se lo dicessi a qualcuno?"],
+ equilibrio:["Cosa aspetti, che non sia già qui?","Qual è il prossimo passo, anche il più piccolo?","Cosa sai già, che non ti sei ancora detto?","Cosa puoi fare oggi, prima che il giorno finisca?","Quale nodo è pronto a sciogliersi?"]};
+
+// --- il tema della domanda: l'oracolo lo spiega con parole più semplici ---
+const TEMI={
+ salute:/malat|salute|medic|ospedal|tumor|cancro|diagnos|analisi|sintom|guarir|operazion|terapi|farmac/,
+ amore:/amor|\bama\b|\bami\b|fidanzat|ragazz[oa]\b|marito|moglie|compagn[oa]|relazion|spos|matrimon|tradi|lasciat|\bex\b|cuore|innamor|partner|single/,
+ famiglia:/figli|madre|padre|mamma|papà|papa\b|genitor|fratell|sorell|famigli|nonn|suocer|parent/,
+ soldi:/soldi|denar|guadagn|ricc|debit|stipendi|pagar|mutuo|affitt|euro|economi|investi|crypto|bitcoin|risparm|lotteri|vincit|bollett|prestit/,
+ lavoro:/lavor|carriera|\bcapo\b|uffici|colleg|licenz|assun|colloqui|promozion|aziend|mestier|contratt|cliente|negozio|impres/,
+ successo:/success|famos|sfond|riconosc|follower|social|realizz|talent|emerg|diventar|\bsogn|vincere/,
+ cambiamento:/partir|trasfer|cambiar|lasciar|andare via|ester|nuova vita|ricominc|sceglie|decide|decision|restare|tornare/};
+const PONTI={
+ soldi:{persa:["Le monete degli altri fanno sempre più rumore delle tue. Ma il denaro che insegui guardando altrove è spesso il prezzo per sentirti alla pari, non quello che ti serve davvero.","Chi conta i guadagni del vicino dimentica cosa sanno fare le proprie mani. Il tuo valore non si misura sul conto di un altro."],
+  chiusa:["Stringi la borsa così forte che non entra più niente. Il denaro è come l'acqua: se non scorre, ristagna.","Fai i conti da solo, di notte, e i numeri sembrano sempre più grandi. A volte basta mostrarli a qualcuno per vederli della loro misura vera."],
+  equilibrio:["Il denaro arriva a chi sa dove vuole metterlo. Tu lo sai già: manca solo il primo gesto.","Non ti manca la ricchezza, ti manca l'ordine. Dai un nome a ogni moneta, e smetteranno di scapparti."]},
+ lavoro:{persa:["Lavori pensando a come ti vedono, e la fatica raddoppia. Il mestiere che ti somiglia non si sceglie guardando le scrivanie degli altri.","Hai preso la strada che sembrava giusta agli occhi di tutti. Ma la stanchezza che senti dice che forse non era la tua."],
+  chiusa:["Porti tutto il peso da solo, convinto che chiedere sia una sconfitta. Anche il muro più solido è fatto di pietre che si reggono a vicenda.","Il tuo lavoro è diventato una stanza senza finestre. Qualcuno, da fuori, vedrebbe la porta che tu non vedi più."],
+  equilibrio:["Sai fare bene ciò che fai, e lo sai. Ora si tratta di farlo vedere, non di farlo meglio.","La strada c'è, e non è lontana. Il prossimo passo è piccolo, ma è solo tuo."]},
+ amore:{persa:["Ami guardando come amano gli altri, e ti sembra sempre di avere meno. Ma nessun amore si misura col metro di un altro.","Cerchi nello sguardo dell'altro chi sei. Prima di essere amato, l'oracolo ti chiede di riconoscerti."],
+  chiusa:["Hai alzato una difesa così alta che anche chi bussa con gentilezza resta fuori. Il cuore protetto troppo a lungo dimentica come si apre.","Parli d'amore, ma la storia che racconti ha un solo personaggio. L'altro, dov'è?"],
+  equilibrio:["Quello che cerchi è più vicino di quanto credi, e lo sai. Serve solo il coraggio di dirlo con parole semplici.","Il legame c'è e respira. Non va spiegato: va nutrito, un gesto piccolo alla volta."]},
+ famiglia:{persa:["Porti le attese della tua famiglia come un mantello non tuo. Puoi onorarle senza indossarle.","Ti confronti con chi è cresciuto accanto a te, e il confronto pesa. Ma ogni ramo dello stesso albero cerca la luce a modo suo."],
+  chiusa:["Tieni per te una parola che in casa nessuno ha mai detto. Il silenzio custodito troppo a lungo diventa un muro.","Ti senti solo anche quando la tavola è piena. Forse aspettano che sia tu a parlare per primo."],
+  equilibrio:["Il filo che vi lega è forte, anche quando si tende. Basta poco per ricordarlo a tutti.","Sai già qual è il tuo posto in famiglia. Occupalo con calma, senza chiedere il permesso."]},
+ cambiamento:{persa:["Vuoi partire perché altri sono partiti, o perché qualcosa dentro di te chiama davvero? La strada giusta si riconosce dal passo, non dalla folla.","Cambiare per somigliare a qualcuno è solo un altro modo di restare fermi."],
+  chiusa:["Il cambiamento ti spaventa, così lo pensi e lo ripensi da solo finché si fa enorme. Raccontalo ad alta voce, e tornerà della sua misura.","Rimandi la scelta aspettando un segno. Ma il segno, a volte, è proprio la stanchezza di aspettare."],
+  equilibrio:["La decisione è già presa, da qualche parte dentro di te. Ora si tratta solo di ascoltarla.","Il momento non sarà mai perfetto, ma è abbastanza buono. E tu sei più pronto di quanto credi."]},
+ successo:{persa:["Il successo che desideri ha il volto di qualcun altro. Ma l'applauso degli altri non riempie mai la stanza di chi lo cerca.","Corri verso un traguardo che altri hanno segnato per te. Il tuo è più vicino, e più silenzioso."],
+  chiusa:["Aspetti che il mondo si accorga di te, ma non gli hai ancora mostrato niente. Il talento chiuso nel cassetto non fa rumore.","Hai paura del giudizio, così non ti metti alla prova. Ma il giudizio più duro è quello che ti dai da solo."],
+  equilibrio:["Hai già qualcosa di tuo da offrire, e lo sai. Il successo vero comincia quando smetti di aspettare il permesso.","La tua strada sale piano, ma sale. Non lasciare che la fretta te la faccia sembrare piatta."]},
+ generico:{persa:["Lo sguardo degli altri ti ha preso per mano e ora guida i tuoi passi. Riprenditela, piano: è ancora tua.","Hai ascoltato tante voci, e la tua si è fatta sottile. Non è sparita: aspetta il silenzio."],
+  chiusa:["Ti sei chiuso dentro per stare al sicuro, e ora la sicurezza ti pesa. Una finestra aperta non è una resa.","Giri attorno allo stesso pensiero, e ogni giro scava più a fondo. Esci dal cerchio, anche di un solo passo."],
+  equilibrio:["Sei nel punto in cui guardarsi dentro e guardare fuori pesano uguale. È il punto da cui si parte.","Non ti manca niente per cominciare. Ti manca solo di crederci."]}};
+const PONTI_SALUTE=["Del corpo parla chi lo cura: porta questa domanda anche a un medico. L'oracolo legge solo l'animo con cui la porti.","Le domande sul corpo meritano risposte vere, da chi lo conosce. L'oracolo può dirti soltanto con quale stato la stai portando."];
+const NOMI_TEMA={soldi:'denaro',lavoro:'lavoro',amore:'amore',famiglia:'famiglia',cambiamento:'cambiamento',successo:'successo',salute:'salute',generico:'nessuno in particolare'};
+
+// quando la domanda parla di farsi del male, l'oracolo tace e parla una persona
+const CRISI=/suicid|uccidermi|ammazzarmi|farla finita|togliermi la vita|voglio morire|non voglio pi[uù] vivere|farmi del male|tagliarmi|autolesion|non ce la faccio pi[uù] a vivere/;
+
+function tema(q){const t=q.toLowerCase();let best='generico',n=0;
+  for(const k in TEMI){const m=(t.match(new RegExp(TEMI[k].source,'g'))||[]).length;if(m>n){n=m;best=k}}return best}
+
+// memoria delle ultime risposte, per non ripetersi
+let storia=[];try{storia=JSON.parse(localStorage.getItem('oracolo-storia')||'[]')}catch(e){}
+function ricorda(x){storia.push(x);storia=storia.slice(-24);try{localStorage.setItem('oracolo-storia',JSON.stringify(storia))}catch(e){}}
+function pesca(arr){const nuovi=arr.filter(x=>!storia.includes(x)),l=nuovi.length?nuovi:arr;const x=l[Math.floor(Math.random()*l.length)];ricorda(x);return x}
+
+function scegli(z,i,tm){
+  const idReg=Object.keys(REGISTRATI).filter(k=>k.startsWith(z+'-'+i+'-')&&!storia.includes(k));
+  let t,q,id=null;
+  if(idReg.length&&Math.random()<.3){id=idReg[0];ricorda(id);[t,q]=REGISTRATI[id]}
+  else{t=pesca(VISIONI[z][i]);q=pesca(DOMANDE[z])}
+  const p=tm==='salute'?pesca(PONTI_SALUTE):pesca(PONTI[tm][z]);
+  return {t,q,p,id,tema:tm}}
 
 // --- la voce: un unico lettore audio, sbloccato al tocco su "Consegna" (serve sui telefoni) ---
 let voce=true;
@@ -206,9 +349,13 @@ const hasTTS='speechSynthesis' in window;
 function zitto(){player.pause();if(hasTTS)speechSynthesis.cancel()}
 function tts(s){if(!hasTTS)return;const v=speechSynthesis.getVoices().find(x=>/^it/i.test(x.lang));
   for(const txt of [s.t,s.q]){const u=new SpeechSynthesisUtterance(txt);u.lang='it-IT';if(v)u.voice=v;u.rate=.78;u.pitch=.55;speechSynthesis.speak(u)}}
-function prepara(s){player.src='voce-'+s.id+'.mp3?v=2';player.volume=0;
+// i semi registrati usano la tua voce; quelli composti usano la sintesi del telefono finché non li registri
+function prepara(s){if(!s.id){if(hasTTS){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}return}
+  player.src='voce-'+s.id+'.mp3?v=2';player.volume=0;
   const p=player.play();if(p)p.then(()=>{player.pause();player.currentTime=0;player.volume=1}).catch(()=>{player.volume=1})}
-function parla(s){if(!s)return;zitto();player.volume=1;
+function parla(s){if(!s||s.crisi)return;zitto();
+  if(!s.id){tts(s);return}
+  player.volume=1;
   if(!player.src.endsWith('voce-'+s.id+'.mp3?v=2'))player.src='voce-'+s.id+'.mp3?v=2';
   player.currentTime=0;const p=player.play();if(p)p.catch(()=>tts(s))}
 
@@ -229,30 +376,58 @@ function entra(L){
 // --- la sequenza del rito ---
 const cover=$('cover'),ask=$('ask'),q=$('q'),go=$('go'),en=$('en');
 let dir='forse',opened=false;
+let visto=false;try{visto=localStorage.getItem('oracolo-come')==='1'}catch(e){}
+function mostraCome(){ask.classList.remove('on');$('help').classList.remove('on');$('come').classList.add('on');setTimeout(()=>$('capito').focus(),600)}
+function chiudiCome(){$('come').classList.remove('on');try{localStorage.setItem('oracolo-come','1')}catch(e){}
+  setTimeout(()=>{ask.classList.add('on');$('help').classList.add('on')},700)}
 function apri(){if(opened)return;opened=true;build();showField=true;cover.classList.add('gone');
   setTimeout(()=>$('name').classList.add('on'),1500);
   setTimeout(()=>$('name').classList.remove('on'),5200);
-  setTimeout(()=>ask.classList.add('on'),6400)}
+  setTimeout(()=>{if(visto){ask.classList.add('on');$('help').classList.add('on')}else mostraCome()},6400)}
+$('capito').addEventListener('click',chiudiCome);
+$('help').addEventListener('click',mostraCome);
 cover.addEventListener('click',apri);
 cover.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();apri()}});
 en.addEventListener('input',()=>{$('ev').textContent=en.value});
-q.addEventListener('input',()=>{go.disabled=!q.value.trim()});
+q.addEventListener('input',()=>{const v=q.value.trim();go.disabled=!v;
+  const parole=v.split(/\s+/).filter(Boolean).length;$('corta').hidden=!(parole>0&&parole<5)});
 document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{dir=b.dataset.d;
   document.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))}));
 let L=null,seme=null;
 $('ascolta').addEventListener('click',()=>parla(seme));
 $('vb').addEventListener('click',()=>{voce=!voce;$('vb').textContent=voce?'voce accesa':'voce spenta';$('vb').setAttribute('aria-pressed',String(voce));if(!voce)zitto()});
-$('f').addEventListener('submit',e=>{e.preventDefault();if(!q.value.trim())return;q.blur();
-  L=leggi(q.value,+en.value,dir);ask.classList.remove('on');entra(L);
-  const s=scegli(L.zona,L.inerzia);seme=s;if(voce)prepara(s);
-  setTimeout(()=>{dimTo=1;$('st').textContent=s.t;$('sq').textContent=s.q;setTimeout(()=>{if(voce)parla(s)},1400);
-    const z={persa:'persa negli altri',chiusa:'chiusa in sé',equilibrio:'vicina al quarto'}[L.zona];
-    $('det').textContent=`R = ${L.R.toFixed(2)} (sé ${L.S}, altri ${L.O}) · ${L.fonte} · zona: ${z} · inerzia ${L.inerzia} · distanza dall'eccellenza ${L.dist.toFixed(2)}`;
+const SPIEGA={
+ persa:'Nella tua domanda parli più degli altri che di te: lo sguardo è rivolto fuori.',
+ chiusa:'Nella tua domanda parli quasi solo di te: lo sguardo è rivolto dentro.',
+ equilibrio:'Nella tua domanda tu e gli altri avete un peso misurato: sei vicino al quarto.'};
+const CAMPO={
+ persa:'Nel campo, il tuo punto dorato si è unito al gruppo più grande e ha preso il suo ritmo.',
+ chiusa:'Nel campo, il tuo punto dorato si è allontanato da tutti, e gli altri gli lasciano spazio.',
+ equilibrio:'Nel campo, il tuo punto dorato ha trovato un piccolo gruppo e batte insieme a lui.'};
+function mostraCrisi(){$('st').textContent='';$('sq').textContent='';$('sp').textContent='';
+  const c=$('crisi');c.hidden=false;
+  c.innerHTML='<p><strong>Qui l\'oracolo tace, e parla una persona.</strong></p>'+
+   '<p>Quello che hai scritto merita un ascolto vero, non un responso. Se stai pensando di farti del male, parlane adesso con qualcuno.</p>'+
+   '<p>Telefono Amico risponde giorno e notte: <a href="tel:0223272327">02 2327 2327</a>. Puoi scrivere anche su WhatsApp al <a href="https://wa.me/393240117252">324 011 7252</a>.</p>'+
+   '<p>Se sei in pericolo adesso, chiama il <a href="tel:112">112</a>.</p>';
+  $('dbtn').hidden=true;$('ascolta').hidden=true}
+$('f').addEventListener('submit',e=>{e.preventDefault();if(!q.value.trim())return;q.blur();$('help').classList.remove('on');
+  const testo=q.value;L=leggi(testo,+en.value,dir);ask.classList.remove('on');entra(L);
+  if(CRISI.test(testo.toLowerCase())){seme={crisi:true};zitto();
+    setTimeout(()=>{dimTo=1;mostraCrisi();$('seed').classList.add('on')},2500);return}
+  const tm=tema(testo);const s=scegli(L.zona,L.inerzia,tm);seme=s;if(voce)prepara(s);
+  setTimeout(()=>{dimTo=1;$('crisi').hidden=true;$('dbtn').hidden=false;$('ascolta').hidden=false;
+    $('st').textContent=s.t;$('sq').textContent=s.q;$('sp').textContent=s.p;setTimeout(()=>{if(voce)parla(s)},1400);
+    const breve=L.fonte.startsWith('domanda troppo breve');
+    $('det').textContent=(breve?'La domanda era breve: hanno parlato la tua forza e la tua meta.':L.fonte.startsWith('nella domanda c')?'Nella tua domanda c\'è un confronto con gli altri: lo sguardo è rivolto fuori.':SPIEGA[L.zona])+'\n'+
+      CAMPO[L.zona]+'\n'+
+      'Tema sentito: '+NOMI_TEMA[tm]+' · inerzia '+L.inerzia+'\n'+
+      `R = ${L.R.toFixed(2)} (sé ${L.S}, altri ${L.O}) · distanza dall'eccellenza ${L.dist.toFixed(2)}`;
     $('seed').classList.add('on')},7500)});
 $('dbtn').addEventListener('click',()=>{const d=$('det'),o=d.hidden;d.hidden=!o;$('dbtn').setAttribute('aria-expanded',String(o))});
 $('again').addEventListener('click',()=>{zitto();$('seed').classList.remove('on');$('det').hidden=true;$('dbtn').setAttribute('aria-expanded','false');
-  dimTo=0;q.value='';go.disabled=true;
-  setTimeout(()=>{build();setTimeout(()=>ask.classList.add('on'),1200)},900)});
+  dimTo=0;q.value='';go.disabled=true;$('corta').hidden=true;
+  setTimeout(()=>{build();setTimeout(()=>{ask.classList.add('on');$('help').classList.add('on')},1200)},900)});
 }
 </script>
 <script>
