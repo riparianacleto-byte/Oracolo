@@ -348,15 +348,15 @@ const player=new Audio();player.preload='auto';
 const hasTTS='speechSynthesis' in window;
 function zitto(){player.pause();if(hasTTS)speechSynthesis.cancel()}
 function tts(s){if(!hasTTS)return;const v=speechSynthesis.getVoices().find(x=>/^it/i.test(x.lang));
-  for(const txt of [s.t,s.q]){const u=new SpeechSynthesisUtterance(txt);u.lang='it-IT';if(v)u.voice=v;u.rate=.78;u.pitch=.55;speechSynthesis.speak(u)}}
+  for(const txt of [s.t,s.q]){const u=new SpeechSynthesisUtterance(txt);u.lang='it-IT';if(v)u.voice=v;u.rate=.78;u.pitch=.44;speechSynthesis.speak(u)}}
 // i semi registrati usano la tua voce; quelli composti usano la sintesi del telefono finché non li registri
 function prepara(s){if(!s.id){if(hasTTS){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}return}
-  player.src='voce-'+s.id+'.mp3?v=2';player.volume=0;
+  player.src='voce-'+s.id+'.mp3?v=3';player.volume=0;
   const p=player.play();if(p)p.then(()=>{player.pause();player.currentTime=0;player.volume=1}).catch(()=>{player.volume=1})}
 function parla(s){if(!s||s.crisi)return;zitto();
   if(!s.id){tts(s);return}
   player.volume=1;
-  if(!player.src.endsWith('voce-'+s.id+'.mp3?v=2'))player.src='voce-'+s.id+'.mp3?v=2';
+  if(!player.src.endsWith('voce-'+s.id+'.mp3?v=3'))player.src='voce-'+s.id+'.mp3?v=3';
   player.currentTime=0;const p=player.play();if(p)p.catch(()=>tts(s))}
 
 // --- il nodo di chi chiede entra nel campo ---
