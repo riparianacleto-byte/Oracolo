@@ -297,7 +297,8 @@ const TEMI={
  soldi:/soldi|denar|guadagn|ricc|debit|stipendi|pagar|mutuo|affitt|euro|economi|investi|crypto|bitcoin|risparm|lotteri|vincit|bollett|prestit/,
  lavoro:/lavor|carriera|\bcapo\b|uffici|colleg|licenz|assun|colloqui|promozion|aziend|mestier|contratt|cliente|negozio|impres/,
  successo:/success|famos|sfond|riconosc|follower|social|realizz|talent|emerg|diventar|\bsogn|vincere/,
- cambiamento:/partir|trasfer|cambiar|lasciar|andare via|ester|nuova vita|ricominc|sceglie|decide|decision|restare|tornare/};
+ cambiamento:/partir|trasfer|cambiar|lasciar|andare via|ester|nuova vita|ricominc|sceglie|decide|decision|restare|tornare/,
+ concretezza:/mett\w* a terra|pratic[oaih]|concret|conclud|realizz|portare a termine|a met[aà]\b|incompiut|progett|combin(o|are)\b|rimand/};
 const PONTI={
  soldi:{persa:["Le monete degli altri fanno sempre più rumore delle tue. Ma il denaro che insegui guardando altrove è spesso il prezzo per sentirti alla pari, non quello che ti serve davvero.","Chi conta i guadagni del vicino dimentica cosa sanno fare le proprie mani. Il tuo valore non si misura sul conto di un altro."],
   chiusa:["Stringi la borsa così forte che non entra più niente. Il denaro è come l'acqua: se non scorre, ristagna.","Fai i conti da solo, di notte, e i numeri sembrano sempre più grandi. A volte basta mostrarli a qualcuno per vederli della loro misura vera."],
@@ -317,11 +318,14 @@ const PONTI={
  successo:{persa:["Il successo che desideri ha il volto di qualcun altro. Ma l'applauso degli altri non riempie mai la stanza di chi lo cerca.","Corri verso un traguardo che altri hanno segnato per te. Il tuo è più vicino, e più silenzioso."],
   chiusa:["Aspetti che il mondo si accorga di te, ma non gli hai ancora mostrato niente. Il talento chiuso nel cassetto non fa rumore.","Hai paura del giudizio, così non ti metti alla prova. Ma il giudizio più duro è quello che ti dai da solo."],
   equilibrio:["Hai già qualcosa di tuo da offrire, e lo sai. Il successo vero comincia quando smetti di aspettare il permesso.","La tua strada sale piano, ma sale. Non lasciare che la fretta te la faccia sembrare piatta."]},
+ concretezza:{persa:["Finisci i lavori degli altri, e i tuoi restano sul banco. Le mani sono capaci: hanno solo preso l'abitudine di servire altrove.","Guardi le opere finite degli altri e non vedi quante ne hanno lasciate a metà. Finiscine una piccola, ma tua."],
+  chiusa:["Lavori a porte chiuse, e dentro c'è sempre qualcosa da migliorare. Un'opera comincia a finire quando qualcun altro la tocca.","Hai molti attrezzi sul banco e nessuno in mano. Scegline uno, e fai vedere a qualcuno cosa ne esce."],
+  equilibrio:["L'opera è più avanti di quanto credi. Non chiede un'altra idea: chiede una data.","Sai già quale lavoro è quasi finito. Comincia da quello, e lascia che gli altri aspettino il loro turno."]},
  generico:{persa:["Lo sguardo degli altri ti ha preso per mano e ora guida i tuoi passi. Riprenditela, piano: è ancora tua.","Hai ascoltato tante voci, e la tua si è fatta sottile. Non è sparita: aspetta il silenzio."],
   chiusa:["Ti sei chiuso dentro per stare al sicuro, e ora la sicurezza ti pesa. Una finestra aperta non è una resa.","Giri attorno allo stesso pensiero, e ogni giro scava più a fondo. Esci dal cerchio, anche di un solo passo."],
   equilibrio:["Sei nel punto in cui guardarsi dentro e guardare fuori pesano uguale. È il punto da cui si parte.","Non ti manca niente per cominciare. Ti manca solo di crederci."]}};
 const PONTI_SALUTE=["Del corpo parla chi lo cura: porta questa domanda anche a un medico. L'oracolo legge solo l'animo con cui la porti.","Le domande sul corpo meritano risposte vere, da chi lo conosce. L'oracolo può dirti soltanto con quale stato la stai portando."];
-const NOMI_TEMA={soldi:'denaro',lavoro:'lavoro',amore:'amore',famiglia:'famiglia',cambiamento:'cambiamento',successo:'successo',salute:'salute',generico:'nessuno in particolare'};
+const NOMI_TEMA={soldi:'denaro',lavoro:'lavoro',amore:'amore',famiglia:'famiglia',cambiamento:'cambiamento',successo:'successo',salute:'salute',concretezza:'portare a termine',generico:'nessuno in particolare'};
 
 // quando la domanda parla di farsi del male, l'oracolo tace e parla una persona
 const CRISI=/suicid|uccidermi|ammazzarmi|farla finita|togliermi la vita|voglio morire|non voglio pi[uù] vivere|farmi del male|tagliarmi|autolesion|non ce la faccio pi[uù] a vivere/;
@@ -434,7 +438,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();if(!q.value.trim())retur
     $('det').textContent=(breve?'La domanda era breve: hanno parlato la tua forza e la tua meta.':L.fonte.startsWith('nella domanda c')?'Nella tua domanda c\'è un confronto con gli altri: lo sguardo è rivolto fuori.':SPIEGA[L.zona])+'\n'+
       CAMPO[L.zona]+'\n'+
       'Tema sentito: '+NOMI_TEMA[tm]+' · inerzia '+L.inerzia+'\n'+
-      `R = ${L.R.toFixed(2)} (sé ${L.S}, altri ${L.O}) · distanza dall'eccellenza ${L.dist.toFixed(2)}`;
+      `R = ${L.R.toFixed(2)} (sé ${L.S}, altri ${L.O}) · distanza dall'eccellenza ${L.dist.toFixed(2)}, da forza e meta`;
     $('seed').classList.add('on')},7500)});
 $('dbtn').addEventListener('click',()=>{const d=$('det'),o=d.hidden;d.hidden=!o;$('dbtn').setAttribute('aria-expanded',String(o))});
 $('again').addEventListener('click',()=>{zitto();$('seed').classList.remove('on');$('det').hidden=true;$('dbtn').setAttribute('aria-expanded','false');
