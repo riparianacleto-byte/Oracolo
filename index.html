@@ -362,7 +362,7 @@ function tts(s){if(!hasTTS)return;speechSynthesis.cancel();const mio=++turnoVoce
   const coda=[...respiri(s.t,1600),...respiri(s.q,0)];
   (function prossimo(i){if(i>=coda.length||mio!==turnoVoce)return;const c=coda[i];
     const u=new SpeechSynthesisUtterance(c.seg);u.lang='it-IT';if(v)u.voice=v;
-    u.rate=.7;u.pitch=c.chiude?.38:.44; // chiusa di frase più bassa: l'oracolo afferma
+    u.rate=.8;u.pitch=c.chiude?.78:.84; // sotto .7 circa molte voci del telefono diventano metalliche
     u.onend=()=>setTimeout(()=>prossimo(i+1),c.pausa);u.onerror=()=>setTimeout(()=>prossimo(i+1),c.pausa);
     speechSynthesis.speak(u)})(0)}
 // i semi registrati usano la tua voce; quelli composti usano la sintesi del telefono finché non li registri
